@@ -1,0 +1,24 @@
+[package]
+name = "planar-wgpu"
+# its own version: it follows wgpu's (and so Bevy's) releases, which the pure crates do not
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Planar data on the GPU, for wgpu without an engine: one storage buffer per plane, their bind group, and writing the ranges of a plane that changed."
+readme = "README.md"
+keywords = ["soa", "planar", "wgpu", "gpu"]
+categories = ["rendering", "data-structures"]
+repository.workspace = true
+
+
+[dependencies]
+planar-data.workspace = true
+wgpu.workspace = true
+bytemuck.workspace = true
+
+[dev-dependencies]
+pollster.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,30 @@
+[package]
+name = "planar-data-bevy"
+# its own version: it follows Bevy's releases, which the pure crates do not
+version = "0.1.0"
+edition.workspace = true
+# Bevy 0.20 declares 1.97.1
+rust-version = "1.97.1"
+license.workspace = true
+description = "Planar data in Bevy: a planar struct as an asset, with one storage buffer on the GPU for each plane, written in place by range."
+readme = "README.md"
+keywords = ["bevy", "soa", "planar", "gpu"]
+categories = ["rendering", "data-structures"]
+repository.workspace = true
+
+
+[dependencies]
+planar-data = { workspace = true, features = ["serde"] }
+planar-wgpu.workspace = true
+bevy = { workspace = true, features = ["bevy_asset", "bevy_log", "bevy_render"] }
+serde.workspace = true
+wgpu.workspace = true
+
+[dev-dependencies]
+planar-data = { workspace = true, features = ["derive"] }
+bevy = { workspace = true, features = ["bevy_winit", "x11"] }
+bytemuck.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

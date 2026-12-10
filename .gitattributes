@@ -1,0 +1,2 @@
+# Text is LF in the repository and in the working tree, on every platform; CRLF from an editor is turned into LF on commit.
+* text=auto eol=lf

@@ -1,0 +1,71 @@
+# planar-data: planar (structure-of-arrays) data, and the same on a wgpu device. A virtual workspace: every crate is under `crates/`.
+[workspace]
+members = ["crates/planar-data", "crates/planar-data-macros", "crates/planar-wgpu", "crates/planar-data-bevy"]
+# `cargo build`, `test` and `clippy` at the root cover the crates with no engine and no GPU API; `planar-wgpu` and `planar-data-bevy` are built with `-p`
+default-members = ["crates/planar-data", "crates/planar-data-macros"]
+resolver = "3"
+
+# What every crate says the same way. A crate inherits a field with `field.workspace = true`.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/dave-gray101/planar-data"
+
+# Versions are set here once; a crate says `name.workspace = true` (and its own `features`, `optional` or `default-features`).
+[workspace.dependencies]
+# `default-features = false`: a crate inheriting this cannot turn defaults off again, so the workspace entry has them off and a crate that wants the
+# derive says `features = ["derive"]`. (`planar-data`'s own default is `derive`, which is what a crates.io user gets.) A crate that does not need the derive,
+# `planar-wgpu`, then builds no proc-macro stack; `crates/planar-wgpu/tests/no_macro_stack.rs` keeps it so.
+planar-data = { path = "crates/planar-data", version = "0.1.0", default-features = false }
+planar-data-macros = { path = "crates/planar-data-macros", version = "0.1.0" }
+planar-wgpu = { path = "crates/planar-wgpu", version = "0.1.0" }
+bevy = { version = "0.20", default-features = false }
+bytemuck = "1.25"
+log = "0.4"
+serde = "1"
+rayon = "1"
+serde_json = "1"
+proc-macro2 = "1"
+quote = "1"
+syn = "3"
+# runs a derive on the source files that use it, in a test, so that a coverage tool sees the derive
+runtime-macros = "1"
+# The major version Bevy 0.20 uses: two wgpu majors have incompatible types, so this moves with Bevy, not with wgpu's latest.
+wgpu = "30.0.1"
+pollster = "1.0"
+
+# The lints every crate is held to; each crate opts in with `[lints] workspace = true`. What clippy takes as configuration rather than as a
+# lint level (the test exemptions) is in `clippy.toml`, which clippy finds from every member crate.
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+# no panics in library code: return an error (tests are exempt, see clippy.toml)
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+# clones: a ref-counted pointer is cloned as `Arc::clone(&x)` so a reader can tell it from a deep copy, and a copy that is not needed is an error
+clone_on_ref_ptr = "warn"
+redundant_clone = "warn"
+implicit_clone = "warn"
+cloned_instead_of_copied = "warn"
+map_clone = "warn"
+unnecessary_to_owned = "warn"
+inefficient_to_string = "warn"
+trivially_copy_pass_by_ref = "warn"
+large_types_passed_by_value = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+large_stack_arrays = "warn"
+large_futures = "warn"
+# derives and lint attributes
+derive_partial_eq_without_eq = "warn"
+allow_attributes_without_reason = "warn"
+# unsafe code says why it is sound
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"

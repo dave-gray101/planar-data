@@ -1,0 +1,8 @@
+# `cargo coverage`: line and region coverage as an HTML report at target/llvm-cov/html/index.html (needs `cargo install cargo-llvm-cov --locked` and
+# `rustup component add llvm-tools-preview`). `cargo llvm-cov report --summary-only` prints the table of the last run.
+# The derive crate is measured too: its tests run its code on the source files that use it (runtime-macros), since a proc macro runs inside rustc.
+# The tests are the measurement, not the measured code, so files under tests, examples, benches and fixtures are left out.
+[alias]
+coverage = ["llvm-cov", "--ignore-filename-regex", '(^|[\\/])(tests|examples|benches|fixtures)[\\/]', "--html", "--output-dir", "target/llvm-cov"]
+# every member, not only the default ones (the crates that need a GPU or an engine are in this one)
+coverage-all = ["llvm-cov", "--workspace", "--ignore-filename-regex", '(^|[\\/])(tests|examples|benches|fixtures)[\\/]', "--html", "--output-dir", "target/llvm-cov"]

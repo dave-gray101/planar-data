@@ -1,0 +1,41 @@
+[package]
+name = "planar-data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Planar (structure-of-arrays) data: planes shared by cloning, the ranges written in them, and revisions. No engine and no GPU dependency."
+readme = "README.md"
+keywords = ["soa", "planar", "gpu", "data-layout"]
+categories = ["data-structures"]
+repository.workspace = true
+
+
+[dependencies]
+bytemuck.workspace = true
+log.workspace = true
+# `Serialize` and `Deserialize` for `SharedPlane`, and what `#[planar(serde)]` needs (feature `serde`)
+serde = { workspace = true, optional = true, features = ["derive"] }
+# `par_iter()` on the planar struct (feature `rayon`)
+rayon = { workspace = true, optional = true }
+# the derives, behind the `derive` feature (as serde does)
+planar-data-macros = { workspace = true, optional = true }
+
+[features]
+default = ["derive"]
+# `#[derive(Planar)]` and `#[derive(Packed)]`
+derive = ["dep:planar-data-macros"]
+# `Serialize` and `Deserialize` for `SharedPlane`, and `#[planar(serde)]`: the derive then makes the planar struct serializable, through serde as this crate
+# re-exports it, so a crate that uses the derive needs no serde dependency of its own
+serde = ["dep:serde"]
+# `par_iter()` on the planar struct: a parallel iterator over the packed elements, as `iter()` is the serial one. rayon is reached through this crate's
+# re-export, so a crate that derives needs no rayon dependency of its own. The packed element must be `Send` and the planar struct `Sync`
+rayon = ["dep:rayon", "planar-data-macros?/rayon"]
+
+[dev-dependencies]
+serde_json.workspace = true
+# the tests exercise the serde feature (a crate may depend on itself, in its dev-dependencies, to turn a feature on for its tests)
+planar-data = { path = ".", features = ["serde", "rayon"] }
+
+[lints]
+workspace = true
